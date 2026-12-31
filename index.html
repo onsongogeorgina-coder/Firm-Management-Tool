@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#176b3a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sensi">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>Sensi</title>
+<style>
+:root{--green:#176b3a;--dark:#173322;--muted:#68796d;--bg:#f3f7f3;--line:#dfe9e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--dark);font-family:Arial,Helvetica,sans-serif}
+.hidden{display:none!important}
+.login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(145deg,#e6f3e8,#f8faf8)}
+.login-card{width:100%;max-width:410px;background:#fff;padding:28px;border-radius:16px;box-shadow:0 8px 28px #17332218}
+.logo{text-align:center;font-size:44px}
+h1{text-align:center;font-size:21px;margin:8px 0}
+.tagline{text-align:center;color:var(--muted);font-size:13px;margin:0 0 22px}
+label{display:block;font-weight:700;font-size:12px;margin:14px 0 6px;color:#45604c}
+input,select{width:100%;padding:12px;border:1px solid #cbd9ce;border-radius:8px;font-size:15px;background:white;color:var(--dark)}
+input[readonly]{background:#eef5ef;font-weight:700;color:#176b3a}
+button{border:0;border-radius:8px;padding:12px 16px;background:var(--green);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+button:active{transform:translateY(1px)}
+.login-card button{width:100%;margin-top:20px}
+.message{font-size:13px;margin-top:12px;color:#a12620;min-height:16px}
+.hint{background:#eef7ef;border-radius:8px;padding:10px;font-size:13px;color:#365940;margin-bottom:12px}
+header{background:var(--green);color:#fff;padding:15px max(16px,calc((100% - 960px)/2));display:flex;align-items:center;justify-content:space-between;gap:12px}
+header strong{font-size:16px}header small{display:block;margin-top:4px;color:#d9eddf}
+header .logout{background:transparent;border:1px solid #d8ebdd}
+nav{display:flex;gap:8px;overflow:auto;padding:12px max(16px,calc((100% - 960px)/2));background:white;border-bottom:1px solid var(--line)}
+nav button{background:#edf4ef;color:#31543c;white-space:nowrap}
+nav button.active{background:var(--green);color:white}
+main{max-width:960px;margin:22px auto;padding:0 16px}
+h2{font-size:20px;margin:0 0 16px}h3{font-size:15px;margin:26px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:17px}
+.card span{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.card b{font-size:20px}.profit{border-color:#9ac8a7}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.form{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px}
+.form button{grid-column:1/-1;margin-top:12px}
+.record{background:white;border:1px solid var(--line);border-radius:9px;padding:12px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.record small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.record button{background:#a33b35;padding:7px 10px;font-size:11px}
+.empty{color:var(--muted);font-size:13px}
+footer{text-align:center;color:#829087;font-size:12px;padding:30px 10px}
+@media(max-width:620px){.cards{grid-template-columns:1fr}.form{grid-template-columns:1fr}header{padding:14px 16px}.card{padding:14px}}
+</style>
+</head>
+<body>
+<section id="loginScreen" class="login-screen">
+  <form id="loginForm" class="login-card">
+    <div class="logo">🥬</div>
+    <h1>SENSI</h1>
+    <p class="tagline">Simple records. Clear profit.</p>
+    <div id="firstUseHint" class="hint hidden">First use: create your administrator username and password.</div>
+    <label for="username">USERNAME</label>
+    <input id="username" name="username" autocomplete="username" required placeholder="Enter username">
+    <label for="password">PASSWORD</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="Enter password">
+    <button id="loginButton" type="submit">CREATE ADMIN ACCOUNT</button>
+    <div id="loginMessage" class="message" role="alert"></div>
+  </form>
+</section>
+
+<div id="appScreen" class="hidden">
+  <header>
+    <div><strong>🥬 SENSI</strong><small id="todayText"></small></div>
+    <button id="logoutButton" class="logout" type="button">LOG OUT</button>
+  </header>
+  <nav>
+    <button type="button" class="tab active" data-page="overview">OVERVIEW</button>
+    <button type="button" class="tab" data-page="sales">SALES</button>
+    <button type="button" class="tab" data-page="expenses">EXPENSES</button>
+  </nav>
+  <main>
+    <section id="overviewPage" class="page">
+      <h2>BUSINESS OVERVIEW</h2>
+      <div class="cards">
+        <div class="card"><span>Total sales</span><b id="salesTotal">KES 0.00</b></div>
+        <div class="card"><span>Total expenses</span><b id="expensesTotal">KES 0.00</b></div>
+        <div class="card profit"><span>Net profit</span><b id="profitTotal">KES 0.00</b></div>
+      </div>
+      <p class="note">Net profit = total sales minus all recorded expenses.</p>
+      <h3>RECENT RECORDS</h3>
+      <div id="recentRecords"></div>
+    </section>
+
+    <section id="salesPage" class="page hidden">
+      <h2>RECORD SALES</h2>
+      <form id="saleForm" class="form">
+        <label>Date<input id="saleDate" type="date" required></label>
+        <label>Vegetable<select id="vegetable"><option>Saga</option><option>Managu</option><option>Other</option></select></label>
+        <label>Quantity sold<input id="quantity" type="number" min="0.01" step="0.01" required placeholder="e.g. 5"></label>
+        <label>Price per unit (KES)<input id="saleUnitPrice" type="number" min="0.01" step="0.01" required placeholder="e.g. 100"></label>
+        <label>Total amount received (KES)<input id="saleAmount" type="number" readonly placeholder="Calculated automatically"></label>
+        <button type="submit">SAVE SALE</button>
+      </form>
+      <h3>SALES LIST</h3><div id="salesRecords"></div>
+    </section>
+
+    <section id="expensesPage" class="page hidden">
+      <h2>RECORD EXPENSE</h2>
+      <form id="expenseForm" class="form">
+        <label>Date<input id="expenseDate" type="date" required></label>
+        <label>Expense type<select id="expenseType">
+          <option>Seeds</option><option>Fertiliser / manure</option><option>Labour</option>
+          <option>Water / irrigation</option><option>Transport</option><option>Packaging</option>
+          <option>Land preparation</option><option>Pesticides</option><option>Other</option>
+        </select></label>
+        <label>Quantity<input id="expenseQuantity" type="number" min="0.01" step="0.01" required placeholder="e.g. 2"></label>
+        <label>Cost per unit (KES)<input id="expenseUnitCost" type="number" min="0.01" step="0.01" required placeholder="e.g. 150"></label>
+        <label>Total expense (KES)<input id="expenseAmount" type="number" readonly placeholder="Calculated automatically"></label>
+        <label>Note (optional)<input id="expenseNote" maxlength="100" placeholder="Short description"></label>
+        <button type="submit">SAVE EXPENSE</button>
+      </form>
+      <p class="note">All expense types are combined into one expense total and deducted together when calculating profit.</p>
+      <h3>EXPENSES LIST</h3><div id="expenseRecords"></div>
+    </section>
+  </main>
+  <footer>Saved on this device. Keep a separate record of important figures.</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'mboga_firm_manager_fresh_v1';
+let state = { user:null, sales:[], expenses:[] };
+let storageAvailable = true;
+
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.expenses)) {
+      state = { user:parsed.user || null, sales:parsed.sales, expenses:parsed.expenses };
+    }
+  }
+} catch (error) {
+  storageAvailable = false;
+}
+
+function saveState(){
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); return true; }
+  catch(error){ storageAvailable=false; return false; }
+}
+function today(){
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+function formatMoney(value){
+  return 'KES ' + Number(value || 0).toLocaleString('en-KE',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function escapeText(value){
+  return String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function showLogin(){
+  $('loginScreen').classList.remove('hidden');
+  $('appScreen').classList.add('hidden');
+  $('firstUseHint').classList.toggle('hidden', !!state.user);
+  $('loginButton').textContent = state.user ? 'SIGN IN' : 'CREATE ADMIN ACCOUNT';
+  $('loginMessage').textContent = storageAvailable ? '' : 'Browser storage is unavailable. Open this file in Chrome or Edge and allow local storage.';
+  $('password').value = '';
+}
+function showApp(){
+  $('loginScreen').classList.add('hidden');
+  $('appScreen').classList.remove('hidden');
+  $('todayText').textContent = new Date().toLocaleDateString('en-KE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('saleDate').value = today();
+  $('expenseDate').value = today();
+  showPage('overview');
+  render();
+}
+function showPage(name){
+  document.querySelectorAll('.tab').forEach(button => button.classList.toggle('active',button.dataset.page===name));
+  document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+  $(name+'Page').classList.remove('hidden');
+}
+$('loginForm').addEventListener('submit', function(event){
+  event.preventDefault();
+  const username = $('username').value.trim();
+  const password = $('password').value;
+  if (!username || !password) { $('loginMessage').textContent='Enter both username and password.'; return; }
+  if (!state.user) {
+    state.user = {username:username,password:password};
+    if (!saveState()) {
+      state.user = null;
+      $('loginMessage').textContent='Could not save your login on this browser. Try opening the app in Chrome or Edge.';
+      return;
+    }
+    showApp();
+  } else if (state.user.username===username && state.user.password===password) {
+    $('loginMessage').textContent='';
+    showApp();
+  } else {
+    $('loginMessage').textContent='Incorrect username or password.';
+  }
+});
+$('logoutButton').addEventListener('click', showLogin);
+document.querySelectorAll('.tab').forEach(button => button.addEventListener('click',()=>showPage(button.dataset.page)));
+
+function updateSaleTotal(){
+  const quantity=Number($('quantity').value||0);
+  const unitPrice=Number($('saleUnitPrice').value||0);
+  $('saleAmount').value=(quantity>0 && unitPrice>0)?(quantity*unitPrice).toFixed(2):'';
+}
+function updateExpenseTotal(){
+  const quantity=Number($('expenseQuantity').value||0);
+  const unitCost=Number($('expenseUnitCost').value||0);
+  $('expenseAmount').value=(quantity>0 && unitCost>0)?(quantity*unitCost).toFixed(2):'';
+}
+['quantity','saleUnitPrice'].forEach(id=>$(id).addEventListener('input',updateSaleTotal));
+['expenseQuantity','expenseUnitCost'].forEach(id=>$(id).addEventListener('input',updateExpenseTotal));
+
+$('saleForm').addEventListener('submit',function(event){
+  event.preventDefault();
+  state.sales.unshift({id:Date.now(),date:$('saleDate').value,vegetable:$('vegetable').value,quantity:Number($('quantity').value),amount:Number($('saleAmount').value)});
+  saveState(); this.reset(); $('saleDate').value=today(); updateSaleTotal(); render();
+});
+$('expenseForm').addEventListener('submit',function(event){
+  event.preventDefault();
+  state.expenses.unshift({id:Date.now(),date:$('expenseDate').value,type:$('expenseType').value,amount:Number($('expenseAmount').value),note:$('expenseNote').value.trim()});
+  saveState(); this.reset(); $('expenseDate').value=today(); updateExpenseTotal(); render();
+});
+function renderList(target,records,kind){
+  const element=$(target);
+  if (!records.length) { element.innerHTML='<p class="empty">No records yet.</p>'; return; }
+  element.innerHTML=records.map(record=>{
+    const title=kind==='sale'?record.vegetable:record.type;
+    const detail=kind==='sale'?`${record.date} · ${record.quantity} units`:`${record.date}${record.note?' · '+escapeText(record.note):''}`;
+    return `<div class="record"><div><strong>${escapeText(title)}</strong><small>${detail}</small></div><strong>${formatMoney(record.amount)}</strong><button type="button" data-delete="${record.id}" data-kind="${kind}">DELETE</button></div>`;
+  }).join('');
+}
+function render(){
+  const sales=state.sales.reduce((sum,item)=>sum+Number(item.amount||0),0);
+  const expenses=state.expenses.reduce((sum,item)=>sum+Number(item.amount||0),0);
+  $('salesTotal').textContent=formatMoney(sales);
+  $('expensesTotal').textContent=formatMoney(expenses);
+  $('profitTotal').textContent=formatMoney(sales-expenses);
+  renderList('salesRecords',state.sales,'sale');
+  renderList('expenseRecords',state.expenses,'expense');
+  const recent=[...state.sales.map(x=>({...x,kind:'Sale',name:x.vegetable})),...state.expenses.map(x=>({...x,kind:'Expense',name:x.type}))].sort((a,b)=>b.id-a.id).slice(0,6);
+  $('recentRecords').innerHTML=recent.length?recent.map(x=>`<div class="record"><div><strong>${x.kind}: ${escapeText(x.name)}</strong><small>${x.date}</small></div><strong>${formatMoney(x.amount)}</strong></div>`).join(''):'<p class="empty">Your sales and expenses will appear here.</p>';
+}
+document.addEventListener('click',function(event){
+  const button=event.target.closest('[data-delete]');
+  if(!button)return;
+  const key=button.dataset.kind==='sale'?'sales':'expenses';
+  state[key]=state[key].filter(item=>String(item.id)!==button.dataset.delete);
+  saveState();render();
+});
+showLogin();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
+      console.log('Offline support could not be enabled:', error);
+    });
+  });
+}
+</script>
+</body>
+</html>
